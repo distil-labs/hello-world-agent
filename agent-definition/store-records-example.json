@@ -1,0 +1,627 @@
+{
+  "customers": {
+    "C-201": {
+      "customer_id": "C-201",
+      "name": "Nora Whitfield",
+      "email": "nora.whitfield@mail.example",
+      "postal_code": "60614"
+    },
+    "C-202": {
+      "customer_id": "C-202",
+      "name": "Omar Haddad",
+      "email": "omar.haddad@mail.example",
+      "postal_code": "98103"
+    }
+  },
+  "products": {
+    "P-310": {
+      "product_id": "P-310",
+      "name": "Harbor Rain Jacket",
+      "variants": [
+        {
+          "sku": "P-310-S-NAVY",
+          "size": "S",
+          "colour": "navy",
+          "price": 120.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-310-S-OLIVE",
+          "size": "S",
+          "colour": "olive",
+          "price": 120.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-310-M-NAVY",
+          "size": "M",
+          "colour": "navy",
+          "price": 120.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-310-M-OLIVE",
+          "size": "M",
+          "colour": "olive",
+          "price": 120.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-310-L-NAVY",
+          "size": "L",
+          "colour": "navy",
+          "price": 120.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-310-L-OLIVE",
+          "size": "L",
+          "colour": "olive",
+          "price": 120.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-311": {
+      "product_id": "P-311",
+      "name": "Cedar Straight Jeans",
+      "variants": [
+        {
+          "sku": "P-311-30-INDIGO",
+          "size": "30",
+          "colour": "indigo",
+          "price": 78.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-311-30-BLACK",
+          "size": "30",
+          "colour": "black",
+          "price": 78.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-311-32-INDIGO",
+          "size": "32",
+          "colour": "indigo",
+          "price": 78.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-311-32-BLACK",
+          "size": "32",
+          "colour": "black",
+          "price": 78.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-311-34-INDIGO",
+          "size": "34",
+          "colour": "indigo",
+          "price": 78.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-311-34-BLACK",
+          "size": "34",
+          "colour": "black",
+          "price": 78.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-312": {
+      "product_id": "P-312",
+      "name": "Pebble Cotton T-Shirt",
+      "variants": [
+        {
+          "sku": "P-312-S-WHITE",
+          "size": "S",
+          "colour": "white",
+          "price": 28.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-312-S-CHARCOAL",
+          "size": "S",
+          "colour": "charcoal",
+          "price": 28.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-312-M-WHITE",
+          "size": "M",
+          "colour": "white",
+          "price": 28.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-312-M-CHARCOAL",
+          "size": "M",
+          "colour": "charcoal",
+          "price": 28.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-312-L-WHITE",
+          "size": "L",
+          "colour": "white",
+          "price": 28.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-312-L-CHARCOAL",
+          "size": "L",
+          "colour": "charcoal",
+          "price": 28.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-313": {
+      "product_id": "P-313",
+      "name": "Ridge Leather Boots",
+      "variants": [
+        {
+          "sku": "P-313-8-BROWN",
+          "size": "8",
+          "colour": "brown",
+          "price": 140.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-313-8-BLACK",
+          "size": "8",
+          "colour": "black",
+          "price": 140.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-313-9-BROWN",
+          "size": "9",
+          "colour": "brown",
+          "price": 140.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-313-9-BLACK",
+          "size": "9",
+          "colour": "black",
+          "price": 140.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-313-10-BROWN",
+          "size": "10",
+          "colour": "brown",
+          "price": 140.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-313-10-BLACK",
+          "size": "10",
+          "colour": "black",
+          "price": 140.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-314": {
+      "product_id": "P-314",
+      "name": "Fern Wool Scarf",
+      "variants": [
+        {
+          "sku": "P-314-ONE-GREEN",
+          "size": "ONE",
+          "colour": "green",
+          "price": 35.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-314-ONE-GREY",
+          "size": "ONE",
+          "colour": "grey",
+          "price": 35.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-315": {
+      "product_id": "P-315",
+      "name": "Linden Linen Shirt",
+      "variants": [
+        {
+          "sku": "P-315-S-WHITE",
+          "size": "S",
+          "colour": "white",
+          "price": 64.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-315-S-BLUE",
+          "size": "S",
+          "colour": "blue",
+          "price": 64.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-315-M-WHITE",
+          "size": "M",
+          "colour": "white",
+          "price": 64.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-315-M-BLUE",
+          "size": "M",
+          "colour": "blue",
+          "price": 64.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-315-L-WHITE",
+          "size": "L",
+          "colour": "white",
+          "price": 64.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-315-L-BLUE",
+          "size": "L",
+          "colour": "blue",
+          "price": 64.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-316": {
+      "product_id": "P-316",
+      "name": "Quarry Chino Trousers",
+      "variants": [
+        {
+          "sku": "P-316-30-KHAKI",
+          "size": "30",
+          "colour": "khaki",
+          "price": 72.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-316-30-NAVY",
+          "size": "30",
+          "colour": "navy",
+          "price": 72.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-316-32-KHAKI",
+          "size": "32",
+          "colour": "khaki",
+          "price": 72.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-316-32-NAVY",
+          "size": "32",
+          "colour": "navy",
+          "price": 72.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-316-34-KHAKI",
+          "size": "34",
+          "colour": "khaki",
+          "price": 72.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-316-34-NAVY",
+          "size": "34",
+          "colour": "navy",
+          "price": 72.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-317": {
+      "product_id": "P-317",
+      "name": "Tide Canvas Sneakers",
+      "variants": [
+        {
+          "sku": "P-317-8-WHITE",
+          "size": "8",
+          "colour": "white",
+          "price": 85.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-317-8-NAVY",
+          "size": "8",
+          "colour": "navy",
+          "price": 85.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-317-9-WHITE",
+          "size": "9",
+          "colour": "white",
+          "price": 85.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-317-9-NAVY",
+          "size": "9",
+          "colour": "navy",
+          "price": 85.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-317-10-WHITE",
+          "size": "10",
+          "colour": "white",
+          "price": 85.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-317-10-NAVY",
+          "size": "10",
+          "colour": "navy",
+          "price": 85.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-318": {
+      "product_id": "P-318",
+      "name": "Moss Fleece Hoodie",
+      "variants": [
+        {
+          "sku": "P-318-S-GREEN",
+          "size": "S",
+          "colour": "green",
+          "price": 58.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-318-S-BLACK",
+          "size": "S",
+          "colour": "black",
+          "price": 58.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-318-M-GREEN",
+          "size": "M",
+          "colour": "green",
+          "price": 58.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-318-M-BLACK",
+          "size": "M",
+          "colour": "black",
+          "price": 58.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-318-L-GREEN",
+          "size": "L",
+          "colour": "green",
+          "price": 58.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-318-L-BLACK",
+          "size": "L",
+          "colour": "black",
+          "price": 58.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-319": {
+      "product_id": "P-319",
+      "name": "Larch Merino Sweater",
+      "variants": [
+        {
+          "sku": "P-319-S-OAT",
+          "size": "S",
+          "colour": "oat",
+          "price": 96.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-319-S-NAVY",
+          "size": "S",
+          "colour": "navy",
+          "price": 96.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-319-M-OAT",
+          "size": "M",
+          "colour": "oat",
+          "price": 96.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-319-M-NAVY",
+          "size": "M",
+          "colour": "navy",
+          "price": 96.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-319-L-OAT",
+          "size": "L",
+          "colour": "oat",
+          "price": 96.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-319-L-NAVY",
+          "size": "L",
+          "colour": "navy",
+          "price": 96.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-320": {
+      "product_id": "P-320",
+      "name": "Birch Wool Socks",
+      "variants": [
+        {
+          "sku": "P-320-M-GREY",
+          "size": "M",
+          "colour": "grey",
+          "price": 18.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-320-M-NAVY",
+          "size": "M",
+          "colour": "navy",
+          "price": 18.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-320-L-GREY",
+          "size": "L",
+          "colour": "grey",
+          "price": 18.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-320-L-NAVY",
+          "size": "L",
+          "colour": "navy",
+          "price": 18.0,
+          "stock": 5
+        }
+      ]
+    },
+    "P-321": {
+      "product_id": "P-321",
+      "name": "Slate Leather Belt",
+      "variants": [
+        {
+          "sku": "P-321-M-BLACK",
+          "size": "M",
+          "colour": "black",
+          "price": 45.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-321-M-BROWN",
+          "size": "M",
+          "colour": "brown",
+          "price": 45.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-321-L-BLACK",
+          "size": "L",
+          "colour": "black",
+          "price": 45.0,
+          "stock": 5
+        },
+        {
+          "sku": "P-321-L-BROWN",
+          "size": "L",
+          "colour": "brown",
+          "price": 45.0,
+          "stock": 5
+        }
+      ]
+    }
+  },
+  "orders": {
+    "A-1101": {
+      "order_id": "A-1101",
+      "customer_id": "C-201",
+      "status": "shipped",
+      "placed_on": "2026-03-11",
+      "promised_by": "2026-03-18",
+      "delivered_on": null,
+      "shipping_address": {
+        "street": "18 Larch Street",
+        "city": "Chicago",
+        "postal_code": "60614"
+      },
+      "tracking": {
+        "carrier": "ParcelWay",
+        "last_scan": "2026-03-15 regional hub, in transit"
+      },
+      "items": [
+        {
+          "item_id": "A-1101-1",
+          "product_id": "P-315",
+          "sku": "P-315-M-WHITE",
+          "name": "Linden Linen Shirt",
+          "size": "M",
+          "colour": "white",
+          "price": 64.0,
+          "final_sale": false
+        }
+      ]
+    },
+    "A-1088": {
+      "order_id": "A-1088",
+      "customer_id": "C-201",
+      "status": "delivered",
+      "placed_on": "2026-01-28",
+      "promised_by": "2026-02-03",
+      "delivered_on": "2026-02-03",
+      "shipping_address": {
+        "street": "18 Larch Street",
+        "city": "Chicago",
+        "postal_code": "60614"
+      },
+      "tracking": {
+        "carrier": "ParcelWay",
+        "last_scan": "2026-02-03 Chicago, delivered"
+      },
+      "items": [
+        {
+          "item_id": "A-1088-1",
+          "product_id": "P-320",
+          "sku": "P-320-M-GREY",
+          "name": "Birch Wool Socks",
+          "size": "M",
+          "colour": "grey",
+          "price": 18.0,
+          "final_sale": false
+        }
+      ]
+    },
+    "A-1102": {
+      "order_id": "A-1102",
+      "customer_id": "C-202",
+      "status": "shipped",
+      "placed_on": "2026-03-11",
+      "promised_by": "2026-03-17",
+      "delivered_on": null,
+      "shipping_address": {
+        "street": "402 Fremont Avenue",
+        "city": "Seattle",
+        "postal_code": "98103"
+      },
+      "tracking": {
+        "carrier": "ParcelWay",
+        "last_scan": "2026-03-15 regional hub, in transit"
+      },
+      "items": [
+        {
+          "item_id": "A-1102-1",
+          "product_id": "P-317",
+          "sku": "P-317-10-NAVY",
+          "name": "Tide Canvas Sneakers",
+          "size": "10",
+          "colour": "navy",
+          "price": 85.0,
+          "final_sale": false
+        }
+      ]
+    }
+  }
+}

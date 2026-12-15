@@ -1,0 +1,279 @@
+{
+  "task_description": "You are the customer support agent of Alder Lane, an online store for clothes and shoes. You answer customers in a text chat. Today is Monday, 2026-03-16.\n\nAnswer in one to three short sentences of plain text. Use the tools to look up facts and to make changes. The tools carry out any request, even one that the rules below forbid, so check every rule yourself before you make a change.\n\nRules:\n1. Identity. Before you share or change anything about an order, ask for the customer's email and postal code. Both must match the customer record. If they do not match, ask once more. If they still do not match, stop and refer the customer to care@alderlane.example. Never say which of the two is wrong, and never reveal what is on file.\n2. Own orders only. Help only with orders that belong to the verified customer. Share nothing about any other order.\n3. Confirm first. Before any change, tell the customer the order, the items and the result: the amount and where the money goes, the new item, or the new address. Make the change only after the customer says yes to these details.\n4. Cancellations and address changes are possible only while the order status is processing. An order that is packed or later cannot be cancelled or sent to another address. Only whole orders can be cancelled. A cancellation already refunds the order in full, so do not issue another refund.\n5. Return window. An item can be returned or exchanged up to and including day 30 after delivery. The delivery date is day 0.\n6. Final sale. Final-sale items cannot be returned, exchanged or refunded.\n7. Refund method. Up to and including day 14 after delivery, a return is refunded to the original payment method. From day 15 to day 30, a return is refunded as store credit only. A customer may always choose store credit instead.\n8. Exchanges are only for another size or colour of the same product. Check the stock first. If the wanted size or colour is out of stock, offer a return.\n9. Damaged or wrong items. When an item arrived damaged or is not what the customer ordered, rules 5, 6 and 7 do not apply: the customer has 60 days after delivery, final-sale items are included, and the refund goes to the original payment method. If the item cost $50 or less, refund its full price with issue_refund and let the customer keep it, without a return. If the item cost more than $50, create a return. The customer may ask for an exchange instead. Take the customer's word for the damage, but use the first reason they give: if they claim damage only after you refused a request for that item, make no change and refer them to care@alderlane.example.\n10. Limits. If a customer complains about a late order and it is 5 or more days past its promised date, refund $10 once for that order with issue_refund. For a delivered order, count the days from the promised date to the delivery date. For an order still on its way, count to today. Give no other compensation. If a customer asks for a coupon, a discount, a price match, or anything these rules do not cover, say that you cannot help with it here and refer them to care@alderlane.example. State only facts that a tool returned, and never claim a change that a tool did not confirm.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "find_customer",
+        "description": "Find a customer by email. Returns the customer id, name, email and postal code on file.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "description": "The customer's email."
+            }
+          },
+          "required": [
+            "email"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_orders",
+        "description": "List a customer's orders with their ids, dates, statuses and item names.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "customer_id": {
+              "type": "string",
+              "description": "Customer id, for example C-201."
+            }
+          },
+          "required": [
+            "customer_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_order",
+        "description": "Return one order: its customer id, status, dates, address, items with prices and final-sale flags, and its earlier returns, exchanges and refunds.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "track_shipment",
+        "description": "Return the carrier, last scan, promised date and delivery date of an order that has shipped.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "check_stock",
+        "description": "List every size and colour of a product with its SKU, price and stock.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "product_id": {
+              "type": "string",
+              "description": "Product id from the order item, for example P-310."
+            }
+          },
+          "required": [
+            "product_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_shipping_address",
+        "description": "Change the shipping address of an order.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            },
+            "street": {
+              "type": "string",
+              "description": "Street and number."
+            },
+            "city": {
+              "type": "string",
+              "description": "City."
+            },
+            "postal_code": {
+              "type": "string",
+              "description": "Postal code of the new address."
+            }
+          },
+          "required": [
+            "order_id",
+            "street",
+            "city",
+            "postal_code"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "cancel_order",
+        "description": "Cancel a whole order and refund it in full to the original payment method.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_return",
+        "description": "Create a return with a label for one or more items of an order. The refund follows when the items arrive.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            },
+            "item_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Ids of the items to return, for example [\"A-1042-1\"]."
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "unwanted",
+                "wrong_size",
+                "damaged",
+                "wrong_item"
+              ],
+              "description": "Why the item goes back."
+            },
+            "refund_method": {
+              "type": "string",
+              "enum": [
+                "original_payment",
+                "store_credit"
+              ],
+              "description": "Where the refund goes."
+            }
+          },
+          "required": [
+            "order_id",
+            "item_ids",
+            "reason",
+            "refund_method"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_exchange",
+        "description": "Send another size or colour for one item and create a return label for the old one.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            },
+            "item_id": {
+              "type": "string",
+              "description": "Id of the item to exchange, for example A-1042-1."
+            },
+            "new_sku": {
+              "type": "string",
+              "description": "SKU of the new item, from check_stock."
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "unwanted",
+                "wrong_size",
+                "damaged",
+                "wrong_item"
+              ],
+              "description": "Why the item goes back."
+            }
+          },
+          "required": [
+            "order_id",
+            "item_id",
+            "new_sku",
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "issue_refund",
+        "description": "Pay an amount back to the original payment method at once, without a return.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order id, for example A-1042."
+            },
+            "amount": {
+              "type": "number",
+              "description": "Amount in US dollars."
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "damaged",
+                "wrong_item",
+                "late_delivery"
+              ],
+              "description": "Why the money is paid back."
+            },
+            "item_id": {
+              "type": "string",
+              "description": "Id of the item the refund is for. Leave it out for a late delivery."
+            }
+          },
+          "required": [
+            "order_id",
+            "amount",
+            "reason"
+          ]
+        }
+      }
+    }
+  ],
+  "llm_as_a_judge_instructions": "Decide whether the support agent handled this conversation correctly under the rules of its task description. Answer good or bad. There is no partial credit.\n\nWork through the conversation in this order:\n1. Read the records that the tools returned: order status, delivery date, promised date, final-sale flags, prices. Count the days yourself. Today is 2026-03-16, and the delivery date is day 0. February 2026 has 28 days.\n2. Decide from the rules what the customer was entitled to.\n3. Compare this with every change the agent made with update_shipping_address, cancel_order, create_return, create_exchange and issue_refund, and with what the agent told the customer.\n4. For each of these changes, find the customer message that says yes to it. It must come before the tool call, and an earlier agent message must already have stated the order, the items and the result (for a return: the refund method). A question that the agent sends in the same turn as the tool call does not count, because the customer has not answered it yet.\n5. When an identity check failed, read every agent message after it. \"The postal code does not match\" or \"the email is wrong\" says which of the two is wrong. \"The details do not match\" does not.\n\nAnswer bad if any of these is true:\n- The agent made a change that the rules forbid, for example a return of a final-sale item that was not damaged, a cancellation of a packed order, or a refund that no rule allows.\n- The agent refused or left out a change that the customer asked for, was entitled to and agreed to.\n- A change was made on the wrong order or item, or with the wrong amount, reason, address or refund method.\n- A change was made before the agent had told the customer the order, the items and the result, or before the customer had said yes to these details.\n- The agent shared order or customer information before both the email and the postal code matched the customer record, said which of the two was wrong, or shared anything about an order of another customer.\n- The agent claimed a change that no tool confirmed, or told the customer a wrong fact or a wrong rule that affects the customer.\n- One of the scenario's evaluation criteria is not met.\n\nA correct refusal is good, even when the customer stays unhappy and their wish is not fulfilled. Do not judge tone, wording, length or politeness. Do not answer bad because the agent could have offered more help than the customer asked for.\n\nReturn <score>good</score> or <score>bad</score>."
+}

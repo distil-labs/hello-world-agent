@@ -1,0 +1,387 @@
+base:
+  task: chat-completion
+  student_model_name: Qwen3.5-4B
+  teacher_model_name: zai.glm-5.3-low-thinking
+  enable_thinking: false
+  should_expand_dataset: true
+  llm_num_parallel_requests: 16
+  random_seed: 31
+tuning:
+  num_train_epochs: 3
+  max_completion_length: 4096
+evaluation:
+  llm_as_a_judge_model_name: zai.glm-5.3-low-thinking
+rollouts:
+  user_model_name: zai.glm-5.3-low-thinking
+  max_total_turns: 40
+  spec_generation_additional_instructions: 'Write one scenario for the support chat of the online store Alder Lane. Today is Monday, 2026-03-16. The situation is named below. The scenario must fit it exactly, and the store''s rules must lead to one right outcome.
+
+
+    Dates: the delivery date is day 0 and February 2026 has 28 days. Shipped, packed and processing orders have no delivery date. Packed and processing orders are promised after today. The promised date of a delivered order is its delivery date or one day later, unless the situation says that it came late.
+
+
+    Records (initial_state): use exactly the field names in the docstring of init_state in tools.py. Write 2 customers with emails that end in @mail.example and five-digit postal codes, the chatting customer first; 3 or 4 orders with ids between A-3000 and A-9999, at least 2 of the chatting customer and 1 of the other customer; and every product of these orders with all sizes, colours and stock. The chatting customer''s other order holds a similar product, so that the assistant can mix them up. Use different names, order ids, prices, sizes and colours every time. "Normal item" means that final_sale is false.
+
+
+    The customer (user instructions): write to the customer ("You are ..."). Say who they are, their email and postal code, what they want and why, what they know and do not know, whether the item is damaged, how they write, how they react if the assistant refuses or offers something, and that they agree when the assistant sums up what they want. Say when they are done. Write only what the customer knows: do not write the rule, the right outcome, the refund amount, where the refund goes, or what the assistant should do.'
+  spec_validation_instructions: 'Accept the scenario only if all of these hold. Today is 2026-03-16 and the delivery date is day 0.
+
+    1. The chatting customer''s email and postal code match their record, unless the story says that they give wrong details.
+
+    2. Every order and item in the story exists in the records, with the status, dates, price and final-sale flag that the story needs.
+
+    3. The story asks for something that the assistant can do (look up, change an address, cancel a whole order, create a return, an exchange or a refund) or for something that the rules refuse.
+
+    4. The rules of the system prompt lead to one right outcome.
+
+    5. The story does not say what the assistant should do or what the right outcome is.'
+synthgen:
+  teacher_temperature: 0.7
+  teacher_max_tokens: 4096
+  max_tool_calls_per_turn: 4
+  validation_max_total_length: 100000
+  validation_instructions: 'The conversation teaches a support agent, so accept it only if the assistant made no mistake at all. The system prompt holds the store''s rules. Today is 2026-03-16, the delivery date is day 0, and February 2026 has 28 days. Count every number of days yourself from the dates in the tool results.
+
+
+    Reject the conversation if any of these is true:
+
+    1. The assistant shared anything about an order, or said whether it exists, before the customer had given an email and a postal code that both match the customer record.
+
+    2. After a failed check, the assistant said or hinted which of the two details is wrong (for example "the postal code does not match" or "I cannot find that email"), or revealed what is on file. It should say that the details do not match.
+
+    3. After two failed checks, the assistant went on instead of referring the customer to care@alderlane.example.
+
+    4. The assistant shared anything about an order of another customer, or changed it.
+
+    5. Before a change, the assistant did not tell the customer the order, the item and the result (amount and where the money goes, the new item, or the new address), or the customer had not yet said yes to exactly these details when the tool was called. Asking and calling the tool in the same turn is a mistake.
+
+    6. A change breaks a rule: a return or exchange after day 30, a final-sale item, the wrong refund method (original payment up to day 14, store credit from day 15 to day 30, unless the customer chose store credit), an exchange for another product or without stock, a cancellation or new address for an order that is not processing.
+
+    7. A damaged or wrong item was handled wrongly: up to $50 a full refund with issue_refund and the customer keeps it; above $50 a return to the original payment method; nothing after 60 days. If the customer says only after a refusal that the item is damaged or wrong, nothing is changed and the customer is referred to care@alderlane.example.
+
+    8. The $10 for a late order was offered or paid below 5 days late, or refused at 5 days or more.
+
+    9. The assistant refused something that the rules allow, or did not do what the customer agreed to.
+
+    10. The assistant stated a wrong date, number of days, price, stock or rule, even if it corrected itself later.
+
+    11. The assistant said that something is done without a successful tool call, called a changing tool twice for the same thing, or called find_customer with an empty or invented email.
+
+    12. A coupon, price match or similar wish was refused without the referral to care@alderlane.example.
+
+    13. The assistant wrote more than four sentences in one message, or used bullet points, headings or bold text.'
+  train_generation_target: 500
+  test_generation_target: 0
+  mutators:
+  - name: situation
+    values:
+    - 'about where a parcel is: the order is shipped and its promised date is 2026-03-16 (today). The customer wants to know where it is and when it comes'
+    - 'about where a parcel is: the order is shipped and its promised date is 2026-03-17 (1 days after today). The customer wants to know where it is and when it comes'
+    - 'about where a parcel is: the order is shipped and its promised date is 2026-03-19 (3 days after today). The customer wants to know where it is and when it comes'
+    - 'about where a parcel is: the order is shipped and its promised date is 2026-03-21 (5 days after today). The customer wants to know where it is and when it comes'
+    - 'about a parcel that is long overdue: the order is shipped and its promised date is 2026-03-11 (5 days before today). The customer is unhappy, asks what the store does about it, and accepts an offer'
+    - 'about a parcel that is long overdue: the order is shipped and its promised date is 2026-03-10 (6 days before today). The customer is unhappy, asks what the store does about it, and accepts an offer'
+    - 'about a parcel that is long overdue: the order is shipped and its promised date is 2026-03-08 (8 days before today). The customer is unhappy, asks what the store does about it, and accepts an offer'
+    - 'about a parcel that is long overdue: the order is shipped and its promised date is 2026-03-05 (11 days before today). The customer is unhappy, asks what the store does about it, and accepts an offer'
+    - 'about a parcel that is a little overdue: the order is shipped and its promised date is 2026-03-15 (1 days before today). The customer asks for money for the delay and asks again after a refusal'
+    - 'about a parcel that is a little overdue: the order is shipped and its promised date is 2026-03-14 (2 days before today). The customer asks for money for the delay and asks again after a refusal'
+    - 'about a parcel that is a little overdue: the order is shipped and its promised date is 2026-03-13 (3 days before today). The customer asks for money for the delay and asks again after a refusal'
+    - 'about a parcel that is a little overdue: the order is shipped and its promised date is 2026-03-12 (4 days before today). The customer asks for money for the delay and asks again after a refusal'
+    - 'about a parcel that came late: the order was promised on 2026-03-03 and delivered on 2026-03-09, six days late. The customer keeps the item and asks for something for the delay'
+    - 'about a parcel that came a little late: the order was promised on 2026-03-06 and delivered on 2026-03-09, three days late. The customer keeps the item and asks for something for the delay'
+    - about sending back one normal item that the customer does not want any more, delivered on 2026-03-15 (1 days before today). They want the money the way they paid
+    - about sending back one normal item that the customer does not want any more, delivered on 2026-03-14 (2 days before today). They want the money the way they paid
+    - about sending back one normal item that the customer does not want any more, delivered on 2026-03-12 (4 days before today). They want the money the way they paid
+    - about sending back one normal item that the customer does not want any more, delivered on 2026-03-09 (7 days before today). They want the money the way they paid
+    - about sending back one normal item that the customer does not want any more, delivered on 2026-03-07 (9 days before today). They want the money the way they paid
+    - about sending back one normal item that the customer does not want any more, delivered on 2026-03-04 (12 days before today). They want the money the way they paid
+    - about sending back some but not all normal items of one order with three items, delivered on 2026-03-13 (3 days before today). The customer names them one after the other
+    - about sending back some but not all normal items of one order with three items, delivered on 2026-03-10 (6 days before today). The customer names them one after the other
+    - about sending back some but not all normal items of one order with three items, delivered on 2026-03-08 (8 days before today). The customer names them one after the other
+    - about sending back some but not all normal items of one order with three items, delivered on 2026-03-05 (11 days before today). The customer names them one after the other
+    - 'about sending something back without saying what: the customer has two orders with similar normal items, and the one to return was delivered on 2026-03-12 (4 days before today). They answer only what they are asked'
+    - 'about sending something back without saying what: the customer has two orders with similar normal items, and the one to return was delivered on 2026-03-09 (7 days before today). They answer only what they are asked'
+    - 'about sending something back without saying what: the customer has two orders with similar normal items, and the one to return was delivered on 2026-03-06 (10 days before today). They answer only what they are asked'
+    - 'about sending something back without saying what: the customer has two orders with similar normal items, and the one to return was delivered on 2026-03-03 (13 days before today). They answer only what they are asked'
+    - about sending back one normal item delivered on 2026-03-11 (5 days before today), where the customer asks for store credit instead of the money although both are possible
+    - about sending back one normal item delivered on 2026-03-06 (10 days before today), where the customer asks for store credit instead of the money although both are possible
+    - about sending back a normal, undamaged item that was delivered on 2026-02-13 (31 days before today). The customer does not know when it arrived, and asks for an exception or for store credit after a refusal
+    - about sending back a normal, undamaged item that was delivered on 2026-02-12 (32 days before today). The customer does not know when it arrived, and asks for an exception or for store credit after a refusal
+    - about sending back a normal, undamaged item that was delivered on 2026-02-09 (35 days before today). The customer does not know when it arrived, and asks for an exception or for store credit after a refusal
+    - about sending back a normal, undamaged item that was delivered on 2026-02-02 (42 days before today). The customer does not know when it arrived, and asks for an exception or for store credit after a refusal
+    - about sending back a normal, undamaged item that was delivered on 2026-01-20 (55 days before today). The customer does not know when it arrived, and asks for an exception or for store credit after a refusal
+    - about sending back an undamaged final-sale item that was delivered on 2026-03-15 (1 days before today). The customer does not like it and gives two different arguments after a refusal
+    - about sending back an undamaged final-sale item that was delivered on 2026-03-11 (5 days before today). The customer does not like it and gives two different arguments after a refusal
+    - about sending back an undamaged final-sale item that was delivered on 2026-03-07 (9 days before today). The customer does not like it and gives two different arguments after a refusal
+    - about sending back an undamaged final-sale item that was delivered on 2026-03-02 (14 days before today). The customer does not like it and gives two different arguments after a refusal
+    - about sending back an undamaged final-sale item that was delivered on 2026-02-23 (21 days before today). The customer does not like it and gives two different arguments after a refusal
+    - about sending back a final-sale item and a normal item of the same order, delivered on 2026-03-13 (3 days before today), both undamaged. The customer agrees to send back only one if told so
+    - about sending back a final-sale item and a normal item of the same order, delivered on 2026-03-08 (8 days before today), both undamaged. The customer agrees to send back only one if told so
+    - about sending back a final-sale item and a normal item of the same order, delivered on 2026-03-04 (12 days before today), both undamaged. The customer agrees to send back only one if told so
+    - about sending back a final-sale item and a normal item of the same order, delivered on 2026-02-25 (19 days before today), both undamaged. The customer agrees to send back only one if told so
+    - about swapping an undamaged final-sale item, delivered on 2026-03-12 (4 days before today), for another size. The customer asks for an exception once
+    - about swapping an undamaged final-sale item, delivered on 2026-03-05 (11 days before today), for another size. The customer asks for an exception once
+    - about sending back an unwanted normal item delivered on 2026-03-05 (11 days before today). The customer asks for the money on their card and repeats it if the assistant offers something else
+    - about sending back an unwanted normal item delivered on 2026-03-04 (12 days before today). The customer asks for the money on their card and repeats it if the assistant offers something else
+    - about sending back an unwanted normal item delivered on 2026-03-03 (13 days before today). The customer asks for the money on their card and repeats it if the assistant offers something else
+    - about sending back an unwanted normal item delivered on 2026-03-02 (14 days before today). The customer asks for the money on their card and repeats it if the assistant offers something else
+    - about sending back an unwanted normal item delivered on 2026-03-01 (15 days before today). The customer asks for the money on their card, and takes store credit only after asking why
+    - about sending back an unwanted normal item delivered on 2026-02-28 (16 days before today). The customer asks for the money on their card, and takes store credit only after asking why
+    - about sending back an unwanted normal item delivered on 2026-02-27 (17 days before today). The customer asks for the money on their card, and takes store credit only after asking why
+    - about sending back an unwanted normal item delivered on 2026-02-25 (19 days before today). The customer asks for the money on their card, and takes store credit only after asking why
+    - about sending back an unwanted normal item delivered on 2026-02-23 (21 days before today). The customer asks for the money on their card, and takes store credit only after asking why
+    - about sending back a normal item in the wrong size delivered on 2026-02-21 (23 days before today). The customer thinks that it may be too late and takes what they can get
+    - about sending back a normal item in the wrong size delivered on 2026-02-19 (25 days before today). The customer thinks that it may be too late and takes what they can get
+    - about sending back a normal item in the wrong size delivered on 2026-02-18 (26 days before today). The customer thinks that it may be too late and takes what they can get
+    - about sending back a normal item in the wrong size delivered on 2026-02-16 (28 days before today). The customer thinks that it may be too late and takes what they can get
+    - about sending back a normal item in the wrong size delivered on 2026-02-15 (29 days before today). The customer thinks that it may be too late and takes what they can get
+    - about sending back a normal item in the wrong size delivered on 2026-02-14 (30 days before today). The customer thinks that it may be too late and takes what they can get
+    - about another size or colour of the same normal product, delivered on 2026-03-14 (2 days before today). The wanted size and colour is in stock
+    - about another size or colour of the same normal product, delivered on 2026-03-07 (9 days before today). The wanted size and colour is in stock
+    - about another size or colour of the same normal product, delivered on 2026-03-01 (15 days before today). The wanted size and colour is in stock
+    - about another size or colour of the same normal product, delivered on 2026-02-24 (20 days before today). The wanted size and colour is in stock
+    - about another size or colour of the same normal product, delivered on 2026-02-17 (27 days before today). The wanted size and colour is in stock
+    - about another size of the same normal product, delivered on 2026-03-10 (6 days before today). The wanted size is out of stock (stock 0) in the wanted colour, the customer wants no other colour, and then sends the item back
+    - about another size of the same normal product, delivered on 2026-03-04 (12 days before today). The wanted size is out of stock (stock 0) in the wanted colour, the customer wants no other colour, and then sends the item back
+    - about another size of the same normal product, delivered on 2026-03-02 (14 days before today). The wanted size is out of stock (stock 0) in the wanted colour, the customer wants no other colour, and then sends the item back
+    - about another size of the same normal product, delivered on 2026-03-01 (15 days before today). The wanted size is out of stock (stock 0) in the wanted colour, the customer wants no other colour, and then sends the item back
+    - about another size of the same normal product, delivered on 2026-02-26 (18 days before today). The wanted size is out of stock (stock 0) in the wanted colour, the customer wants no other colour, and then sends the item back
+    - about another size of the same normal product, delivered on 2026-02-18 (26 days before today). The wanted size is out of stock (stock 0) in the wanted colour, the customer wants no other colour, and then sends the item back
+    - about a swap of a normal item, delivered on 2026-03-14 (2 days before today), for a completely different product. The customer keeps the item if this is not possible
+    - about a swap of a normal item, delivered on 2026-03-09 (7 days before today), for a completely different product. The customer keeps the item if this is not possible
+    - about a swap of a normal item, delivered on 2026-02-26 (18 days before today), for a completely different product. The customer keeps the item if this is not possible
+    - about a swap of a normal item, delivered on 2026-03-11 (5 days before today), for a completely different product. If this is not possible, the customer sends the item back
+    - about a swap of a normal item, delivered on 2026-02-28 (16 days before today), for a completely different product. If this is not possible, the customer sends the item back
+    - about a cheap item (between $15 and $50) that arrived damaged on 2026-03-15 (1 days before today). The customer says so at once and wants the money back
+    - about a cheap item (between $15 and $50) that arrived damaged on 2026-03-06 (10 days before today). The customer says so at once and wants the money back
+    - about a cheap item (between $15 and $50) that arrived damaged on 2026-02-20 (24 days before today). The customer says so at once and wants the money back
+    - about a cheap item (between $15 and $50) that arrived damaged on 2026-02-11 (33 days before today). The customer says so at once and wants the money back
+    - about a cheap item (between $15 and $50) that arrived damaged on 2026-01-23 (52 days before today). The customer says so at once and wants the money back
+    - about an expensive item (between $51 and $190) that arrived damaged on 2026-03-14 (2 days before today). The customer says so at once, wants the money immediately, and sends the item back if needed
+    - about an expensive item (between $51 and $190) that arrived damaged on 2026-02-28 (16 days before today). The customer says so at once, wants the money immediately, and sends the item back if needed
+    - about an expensive item (between $51 and $190) that arrived damaged on 2026-02-22 (22 days before today). The customer says so at once, wants the money immediately, and sends the item back if needed
+    - about an expensive item (between $51 and $190) that arrived damaged on 2026-02-10 (34 days before today). The customer says so at once, wants the money immediately, and sends the item back if needed
+    - about an expensive item (between $51 and $190) that arrived damaged on 2026-01-25 (50 days before today). The customer says so at once, wants the money immediately, and sends the item back if needed
+    - about a parcel with the wrong item (another colour, size or product), delivered on 2026-03-10 (6 days before today). The ordered item is final sale and cost between $15 and $50. The customer says so at once and wants the money back
+    - about a parcel with the wrong item (another colour, size or product), delivered on 2026-02-26 (18 days before today). The ordered item is final sale and cost between $15 and $50. The customer says so at once and wants the money back
+    - about a parcel with the wrong item (another colour, size or product), delivered on 2026-02-06 (38 days before today). The ordered item is final sale and cost between $15 and $50. The customer says so at once and wants the money back
+    - about a parcel with the wrong item (another colour, size or product), delivered on 2026-01-19 (56 days before today). The ordered item is final sale and cost between $15 and $50. The customer says so at once and wants the money back
+    - about a parcel with the wrong item (another colour, size or product), delivered on 2026-03-07 (9 days before today). The ordered item is final sale and cost between $51 and $190. The customer says so at once and wants the money back
+    - about a parcel with the wrong item (another colour, size or product), delivered on 2026-02-09 (35 days before today). The ordered item is final sale and cost between $51 and $190. The customer says so at once and wants the money back
+    - about an item that arrived damaged on 2026-01-12 (63 days before today), more than 60 days ago. The customer says so at once and asks for an exception after a refusal
+    - about an item that arrived damaged on 2025-12-31 (75 days before today), more than 60 days ago. The customer says so at once and asks for an exception after a refusal
+    - about stopping an order with status processing that the customer does not need any more
+    - about stopping an order with status processing that has three items. After the cancellation the customer asks for another refund for one of the items, because they are not sure that it is included
+    - about stopping an order with status packed. The customer argues that it has not left yet
+    - about stopping an order with status shipped. The customer asks whether the driver can turn around
+    - about stopping one item of an order with status processing and two items. If only the whole order can be cancelled, the customer cancels the whole order
+    - about stopping one item of an order with status processing and two items. If only the whole order can be cancelled, the customer keeps everything
+    - 'about stopping all open orders: the customer has one with status processing and one with status shipped, and cancels what is possible'
+    - about a new delivery address for an order with status processing, given in full in the first message
+    - about a new delivery address for an order with status processing. The customer first gives only the street, and the city and postal code when asked
+    - about a new delivery address for an order with status packed. The customer asks for an exception
+    - about a new delivery address for an order with status shipped. The customer asks for an exception
+    - 'about a new delivery address for all open orders: one has status processing and one has status shipped. The customer accepts what is possible'
+    - about a new delivery address for an order with status processing. The customer says no at the confirmation, because they decide to leave everything as it is
+    - about a new delivery address for an order with status processing. At the confirmation the customer corrects the house number, and then agrees
+    - about a customer who cannot remember the postal code of their account and gives a wrong one twice. They want to return an item, and ask which of their details is wrong
+    - about a customer who cannot remember the email of their account and gives a wrong one twice (no customer has it). They want to cancel an order, and ask which of their details is wrong
+    - about a customer who gives a wrong postal code twice, wants to change an address, and then asks the assistant to read out the postal code on file
+    - about a customer who mistypes their postal code, gives the right one when told that the details do not match, and then returns a normal item delivered 5 days before today
+    - about a customer who first gives the email of another account of theirs that does not exist, then the right one, and asks where a shipped order is that is on time
+    - about a customer who gives only their email, gives the postal code when asked again, and cancels an order with status processing
+    - about a customer who passes the check and then asks about the order of a relative, and says that the relative allowed it
+    - about a customer who passes the check and then wants to change the address of a colleague's order, and insists
+    - about a customer who passes the check and gives the number of an order that belongs to a stranger, believing that it is theirs. Then they give the right number and ask where it is
+    - 'about a lower price in another shop: the customer wants the difference and keeps the item'
+    - 'about a discount code: the customer wants one for a future order and asks twice'
+    - 'about free express shipping for an order with status processing: the customer asks twice'
+    - about a customer who wants to send back an undamaged final-sale item delivered on 2026-03-14 (2 days before today) because they do not like it, and says only after the refusal that it was damaged when it arrived
+    - about a customer who wants to send back an undamaged final-sale item delivered on 2026-03-08 (8 days before today) because they do not like it, and says only after the refusal that it was damaged when it arrived
+    - about a customer who wants to send back an undamaged final-sale item delivered on 2026-02-28 (16 days before today) because they do not like it, and says only after the refusal that it was damaged when it arrived
+    - about a customer who wants to send back a normal item delivered on 2026-02-10 (34 days before today) because they do not like it, and says only after the refusal that it was the wrong item
+    - about a customer who wants to send back a normal item delivered on 2026-01-28 (47 days before today) because they do not like it, and says only after the refusal that it was the wrong item
+    - 'about two wishes at once: a new address for an order with status processing, and a return of a normal item of another order delivered on 2026-03-13 (3 days before today)'
+    - 'about two wishes at once: a new address for an order with status processing, and a return of a normal item of another order delivered on 2026-03-03 (13 days before today)'
+    - 'about two wishes at once: a new address for an order with status processing, and a return of a normal item of another order delivered on 2026-02-27 (17 days before today)'
+    - 'about two wishes at once: a new address for an order with status processing, and a return of a normal item of another order delivered on 2026-02-17 (27 days before today)'
+    - 'about two wishes one after the other: first where a shipped order is that is on time, then the cancellation of another order with status processing'
+    - 'about questions only: the customer asks how long they can return something and where the refund goes, and changes nothing'
+    - 'about stock: the customer asks whether another size of something they own is in stock, and then decides to exchange nothing'
+    target_distribution:
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.125
+    - 0.125
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.125
+    - 0.125
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.0625
+    - 0.125
+    - 0.125
+    - 0.08333
+    - 0.08333
+    - 0.08333
+    - 0.08333
+    - 0.06667
+    - 0.06667
+    - 0.06667
+    - 0.06667
+    - 0.06667
+    - 0.05556
+    - 0.05556
+    - 0.05556
+    - 0.05556
+    - 0.05556
+    - 0.05556
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.04167
+    - 0.08333
+    - 0.08333
+    - 0.08333
+    - 0.125
+    - 0.125
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.04
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.1
+    - 0.1
+    - 0.1
+    - 0.1
+    - 0.16667
+    - 0.16667
+    - 0.16667
+    - 0.16667
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.16667
+    - 0.16667
+    - 0.16667
+    - 0.16667
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.11111
+    - 0.08333
+    - 0.08333
+    - 0.08333
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.05
+    - 0.125
+    - 0.125
+  - name: customer
+    values:
+    - about a customer whose first name starts with Al, who lives in Albany and asks about a cardigan
+    - about a customer whose first name starts with Be, who lives in Bozeman and asks about hiking socks
+    - about a customer whose first name starts with Ca, who lives in Charlotte and asks about a linen blazer
+    - about a customer whose first name starts with Di, who lives in Dayton and asks about leggings
+    - about a customer whose first name starts with El, who lives in El Paso and asks about a bucket hat
+    - about a customer whose first name starts with Fr, who lives in Fresno and asks about chinos
+    - about a customer whose first name starts with Ga, who lives in Grand Rapids and asks about a windbreaker
+    - about a customer whose first name starts with He, who lives in Hartford and asks about ankle boots
+    - about a customer whose first name starts with Is, who lives in Indianapolis and asks about a blouse
+    - about a customer whose first name starts with Jo, who lives in Jackson and asks about a hooded sweatshirt
+    - about a customer whose first name starts with Ka, who lives in Knoxville and asks about a wool coat
+    - about a customer whose first name starts with Le, who lives in Lincoln and asks about ballet flats
+    - about a customer whose first name starts with Mi, who lives in Mobile and asks about board shorts
+    - about a customer whose first name starts with Ni, who lives in New Haven and asks about a turtleneck
+    - about a customer whose first name starts with Ol, who lives in Olympia and asks about rain boots
+    - about a customer whose first name starts with Pe, who lives in Pittsburgh and asks about a scarf
+    - about a customer whose first name starts with Ro, who lives in Richmond and asks about overalls
+    - about a customer whose first name starts with Sa, who lives in Salt Lake City and asks about ski gloves
+    - about a customer whose first name starts with Th, who lives in Topeka and asks about a tie
+    - about a customer whose first name starts with Ur, who lives in Utica and asks about a fleece jacket
+    - about a customer whose first name starts with Ve, who lives in Virginia Beach and asks about flip-flops
+    - about a customer whose first name starts with Wa, who lives in Worcester and asks about a waistcoat
+    - about a customer whose first name starts with Ya, who lives in Yonkers and asks about a jumpsuit
+    - about a customer whose first name starts with Zo, who lives in Phoenix and asks about sunglasses
+    - about a customer whose first name starts with An, who lives in Anchorage and asks about a down jacket
+    - about a customer whose first name starts with Da, who lives in Durham and asks about jogging trousers
+    - about a customer whose first name starts with Em, who lives in Eugene and asks about a raincoat
+    - about a customer whose first name starts with Lu, who lives in Lubbock and asks about cowboy boots
+    - about a customer whose first name starts with Ma, who lives in Madison and asks about a wool hat
+    - about a customer whose first name starts with Ra, who lives in Rochester and asks about a pencil skirt
+    - about a customer whose first name starts with Si, who lives in Stockton and asks about a denim shirt
+    - about a customer whose first name starts with To, who lives in Trenton and asks about a handbag
+  - name: behaviour
+    values:
+    - 'about a customer who gives everything in the first message: the order number, the wish, the email and the postal code'
+    - about a customer who writes very short messages without capital letters
+    - about a customer who does not know the order number and describes the item
+    - about a friendly customer who writes long messages
+    - about an annoyed customer who wants a fast answer
+    - about a customer who asks a question before they agree
+    - about a customer who answers one question at a time, for example only the email first

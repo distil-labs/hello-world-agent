@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Lane support</title>
+<style>
+:root {
+  --counter: #dfe6e4;
+  --paper: #ffffff;
+  --ink: #1c2f3a;
+  --faded: #566973;
+  --alder: #24584a;
+  --marker: #ffd34d;
+  --line: #b9c7c6;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  background: var(--counter); color: var(--ink); font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--alder); outline-offset: 2px; }
+.chat { display: flex; flex-direction: column; min-height: 0; background: var(--paper); }
+.bar { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.5rem; background: var(--alder); color: #fff; }
+.bar h1 { margin: 0 auto 0 0; font-size: 1.25rem; font-weight: 600; }
+.models { display: flex; border: 1px solid #ffffff80; border-radius: 6px; overflow: hidden; }
+.models button { border: 0; padding: .4rem .9rem; background: transparent; color: #fff; cursor: pointer; }
+.models button[aria-pressed="true"] { background: #fff; color: var(--alder); font-weight: 600; }
+.restart { border: 0; background: transparent; color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+.message { max-width: 34rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.customer { align-self: flex-end; padding: .6rem .9rem; background: var(--counter); border-radius: 12px 12px 2px 12px; }
+.agent { align-self: flex-start; }
+details { align-self: flex-start; max-width: 100%; color: var(--faded); font-size: .875rem; }
+summary { cursor: pointer; }
+pre { margin: .4rem 0; padding: .6rem; max-height: 14rem; overflow: auto; background: var(--counter); font-size: .8rem; }
+.changing summary { color: var(--ink); font-weight: 600; background: var(--marker); padding: 0 .4rem; }
+.notice { margin: 0 1.5rem .75rem; padding: .6rem .9rem; border-left: 4px solid #b3372a; background: #fbeae7; }
+form { display: flex; gap: .75rem; padding: 1rem 1.5rem; border-top: 1px solid var(--line); }
+form input { flex: 1; min-width: 0; padding: .65rem .8rem; border: 1px solid var(--faded); border-radius: 6px; }
+form button { padding: .65rem 1.2rem; border: 0; border-radius: 6px; background: var(--alder); color: #fff; font-weight: 600; cursor: pointer; }
+form button:disabled { opacity: .5; cursor: default; }
+.records { overflow-y: auto; padding: 1.25rem 2rem 2rem; }
+.records h2 { margin: 1rem 0 .5rem; font-size: 1.05rem; font-weight: 600; }
+.change { margin: 0 0 .5rem; padding: .7rem .9rem; background: var(--marker); font-size: 1.1rem; font-weight: 600; animation: lay 320ms ease-out; }
+@keyframes lay { from { transform: translateY(-12px) rotate(-1.2deg); opacity: 0; } }
+.none { margin: 0; color: var(--faded); }
+.slip { margin: 0 0 1rem; padding: 1rem 1.1rem 1.3rem; background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 97% 100%, 94% calc(100% - 7px), 91% 100%, 88% calc(100% - 7px), 85% 100%, 82% calc(100% - 7px), 79% 100%, 76% calc(100% - 7px), 73% 100%, 70% calc(100% - 7px), 67% 100%, 64% calc(100% - 7px), 61% 100%, 58% calc(100% - 7px), 55% 100%, 52% calc(100% - 7px), 49% 100%, 46% calc(100% - 7px), 43% 100%, 40% calc(100% - 7px), 37% 100%, 34% calc(100% - 7px), 31% 100%, 28% calc(100% - 7px), 25% 100%, 22% calc(100% - 7px), 19% 100%, 16% calc(100% - 7px), 13% 100%, 10% calc(100% - 7px), 7% 100%, 4% calc(100% - 7px), 0 100%); }
+.slip header, .item { display: flex; justify-content: space-between; gap: 1rem; }
+.slip header { font-size: 1.1rem; font-weight: 600; }
+.slip p { margin: .15rem 0 .6rem; color: var(--faded); font-size: .9rem; }
+.item { padding: .35rem 0; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.final { color: #9c2c20; font-weight: 600; }
+@media (max-width: 800px) { body { grid-template-columns: 1fr; height: auto; } .chat { height: 80vh; } }
+@media (prefers-reduced-motion: reduce) { .change { animation: none; } }
+</style>
+</head>
+<body>
+<main class="chat">
+  <div class="bar">
+    <h1>Alder Lane support</h1>
+    <div class="models" id="models" role="group" aria-label="Model"></div>
+    <button class="restart" id="restart" type="button">Start over</button>
+  </div>
+  <div class="messages" id="messages" aria-live="polite"></div>
+  <div class="notice" id="notice" role="alert" hidden></div>
+  <form id="form">
+    <input id="text" aria-label="Message from the customer" placeholder="Write as the customer" autocomplete="off" required>
+    <button id="send">Send</button>
+  </form>
+</main>
+<aside class="records" aria-label="Store records">
+  <h2>Changes made by the agent</h2>
+  <div id="changes"></div>
+  <h2>Orders</h2>
+  <div id="orders"></div>
+</aside>
+<script>
+const changingTools = ["update_shipping_address", "cancel_order", "create_return", "create_exchange", "issue_refund"];
+const byId = (id) => document.getElementById(id);
+let selectedModel = "luna";
+let initialOrders = null;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function dollars(amount) {
+  return "$" + Number(amount).toFixed(2);
+}
+
+function describeChanges(records) {
+  const methods = { original_payment: "original payment method", store_credit: "store credit" };
+  const lines = [];
+  for (const record of records.returns) {
+    lines.push(`Return ${record.item_ids.join(", ")}: ${dollars(record.refund_amount)} to ${methods[record.refund_method]}`);
+  }
+  for (const record of records.exchanges) lines.push(`Exchange ${record.item_id} for ${record.new_item}`);
+  for (const record of records.refunds) {
+    const cause = record.reason === "cancelled" ? "order cancelled" : record.reason.replace("_", " ");
+    lines.push(`Refund ${dollars(record.amount)} on ${record.order_id}: ${cause}`);
+  }
+  for (const [orderId, order] of Object.entries(records.orders)) {
+    const address = order.shipping_address;
+    if (JSON.stringify(address) !== JSON.stringify(initialOrders[orderId].shipping_address)) {
+      lines.push(`New address for ${orderId}: ${address.street}, ${address.city} ${address.postal_code}`);
+    }
+  }
+  return lines;
+}
+
+function showRecords(records) {
+  const changes = describeChanges(records);
+  const list = byId("changes");
+  const shown = [...list.querySelectorAll(".change")].map((node) => node.textContent);
+  if (JSON.stringify(shown) !== JSON.stringify(changes) || !list.children.length) {
+    list.replaceChildren(...(changes.length ? changes.map((line) => element("p", "change", line)) : [element("p", "none", "None yet")]));
+  }
+  byId("orders").replaceChildren(...Object.values(records.orders).map((order) => {
+    const slip = element("section", "slip");
+    const header = element("header");
+    header.append(element("span", "", order.order_id), element("span", "", order.status));
+    const customer = records.customers[order.customer_id];
+    const date = order.delivered_on ? `delivered ${order.delivered_on}` : `promised by ${order.promised_by}`;
+    slip.append(header, element("p", "", `${customer.name}, ${date}`));
+    for (const item of order.items) {
+      const row = element("div", "item");
+      const name = element("span", "", `${item.name}, ${item.size}, ${item.colour}`);
+      if (item.final_sale) name.append(" ", element("span", "final", "Final sale"));
+      row.append(name, element("span", "", dollars(item.price)));
+      slip.append(row);
+    }
+    return slip;
+  }));
+}
+
+function showMessages(messages) {
+  const results = Object.fromEntries(messages.filter((m) => m.role === "tool").map((m) => [m.tool_call_id, m.content]));
+  const nodes = [];
+  for (const message of messages) {
+    if (message.role === "tool") continue;
+    if (message.content) nodes.push(element("div", `message ${message.role === "user" ? "customer" : "agent"}`, message.content));
+    for (const call of message.tool_calls || []) {
+      const details = element("details", changingTools.includes(call.function.name) ? "changing" : "");
+      details.append(element("summary", "", call.function.name), element("pre", "", call.function.arguments), element("pre", "", results[call.id]));
+      nodes.push(details);
+    }
+  }
+  byId("messages").replaceChildren(...nodes);
+  byId("messages").scrollTop = byId("messages").scrollHeight;
+}
+
+function show(conversation) {
+  initialOrders = initialOrders || conversation.records.orders;
+  byId("models").replaceChildren(...Object.entries(conversation.models).map(([key, label]) => {
+    const button = element("button", "", label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(key === selectedModel));
+    button.onclick = () => { selectedModel = key; show(conversation); };
+    return button;
+  }));
+  showMessages(conversation.messages);
+  showRecords(conversation.records);
+}
+
+function showNotice(text) {
+  byId("notice").textContent = text;
+  byId("notice").hidden = !text;
+}
+
+async function post(path, body) {
+  const response = await fetch(path, { method: "POST", body: JSON.stringify(body) });
+  return response.json();
+}
+
+byId("form").onsubmit = async (event) => {
+  event.preventDefault();
+  const text = byId("text").value;
+  byId("messages").append(element("div", "message customer", text));
+  byId("messages").scrollTop = byId("messages").scrollHeight;
+  byId("text").value = "";
+  byId("send").disabled = true;
+  showNotice("");
+  const conversation = await post("/api/message", { model: selectedModel, text });
+  byId("send").disabled = false;
+  if (conversation.error) {
+    showNotice(`The model did not answer. Send the message again, or check that its endpoint is running. ${conversation.error}`);
+    byId("messages").lastChild.remove();
+    byId("text").value = text;
+    return;
+  }
+  show(conversation);
+  byId("text").focus();
+};
+
+byId("restart").onclick = async () => {
+  showNotice("");
+  show(await post("/api/restart", {}));
+};
+
+fetch("/api/conversation").then((response) => response.json()).then(show);
+</script>
+</body>
+</html>
