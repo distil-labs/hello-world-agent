@@ -24,6 +24,7 @@
 | `generate-test-scenarios.yaml` | the config that had Kimi K3.1 Pro write scenarios, one named situation each |
 | `check_records.py` | checks a conversation's final records against the scenario's expected changes, without a model |
 | `results_table.py` | the results table from evaluation predictions: pass rate per model and per kind, and the difference from the first model with its 95% interval |
+| `measure_latency.py` | times a model on the agent's recorded requests, through its inference endpoint |
 
 ---
 
@@ -66,3 +67,21 @@ Evaluations on test200-v1:
 - The metric is `rollout-goal-reached`, the judge's pass or fail per conversation. The judge sometimes answers a bare `1` or `0` without its score tag, which the platform counts as a fail. `results_table.py` reads such an answer as its number, for every model alike, and prints the platform's own number next to it. The two differ by at most 0.3 points here.
 - "Store records correct" is `check_records.py` on the final tool state: a second check that needs no model.
 - Run `python3 building-evals/results_table.py "GPT-6 Luna=<run1 predictions.jsonl>,<run2 predictions.jsonl>" "Trained=<...>,<...>"`. Get the predictions with `distil teacher-evaluation download-predictions` or `distil student-evaluation download-predictions`. The first model is the reference for the differences. Call a model better than the reference only when the 95% interval of the per-scenario difference is above zero.
+
+**Latency.** Measured with `measure_latency.py` at low load, one request at a time, on 2026-12-16 (the dedicated H100 on 2026-12-17):
+
+| Model | Median s per call | Mean | 90th percentile | Mean output tokens | Calls per reply | Seconds per reply |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT-6 Luna (reasoning off) | 0.68 | 0.73 | 0.97 | 32 | 2.06 | 1.5 |
+| GLM-5.3 low | 1.74 | 2.22 | 3.66 | 37 | 1.72 | 3.8 |
+| Qwen3.5-4B, trained, dedicated H100 | 0.26 | 0.29 | 0.37 | 41 | 1.75 | 0.5 |
+| Qwen3.5-4B, trained, try-out deployment | 0.57 | 0.70 | 1.13 | 41 | 1.75 | 1.2 |
+| Qwen3.5-4B, untrained, try-out deployment (estimate) | 0.6 | 0.7 | 1.1 | not measured | 2.15 | 1.6 |
+
+- Requests: the 229 model calls in the first 30 conversations of `../agent-definition/traces.jsonl`, each with the conversation up to that point and the 10 tools. Every model gets the same requests, with the chat page's settings.
+- Timing: the whole answer, not streamed, one request at a time per model, from one client in Europe. It includes the network. Luna, GLM-5.3 and the try-out deployment were called through a distil labs inference endpoint and ran at the same time, each on its own endpoint. The dedicated H100 was called directly, without that endpoint.
+- Servers: Luna and GLM-5.3 (`openai/gpt-6-luna` and `z-ai/glm-5.3`) are the endpoint's fallback models, served by OpenRouter. The try-out deployment is what `distil deployment create-from-slm` starts. Both deployments of the trained model served no other traffic. The teacher in the evaluations is the platform's own `zai.glm-5.3-low-thinking`, which can have another speed.
+- Dedicated H100: one H100 in the US, with the trained adapter merged into the base model, vLLM with prefix caching and speculative decoding. The replica was already running, so a cold start is not included. The network round trip from the client to this server takes about 0.12 s of every call, so a client in the US gets faster answers. A second run of the same requests gave a median of 0.25 s, a mean of 0.27 s and a 90th percentile of 0.35 s. On the 32 test rows of the model's training evaluation, the answers match the platform's: the rows that are not identical differ only in wording.
+- Calls per reply: model calls divided by answers to the customer, over both evaluation runs on the 200 test scenarios. Seconds per reply is this number times the mean seconds per call. It leaves out the time that the tools take.
+- The untrained model was not timed, because only a trained model can be deployed. Its numbers use the trained model's measured speed on the try-out deployment: the base model is the same, and its answers in the evaluations are as long (median 31 output tokens, 90th percentile 79, for both).
+- Run `ALDER_LANE_API_KEY=<key> python3 building-evals/measure_latency.py <endpoint name> --model student --output timings.json` (`--model luna` or `--model glm-low` for the others). For a server that you call directly, add `--base-url <url>/v1` and give the model's name on that server as the endpoint name. The first request is sent once untimed, to open the connection.

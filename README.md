@@ -1,6 +1,6 @@
 # Hello world agent: replace GPT-6 Luna in a tool-calling agent with a 4B model
 
-You have an agent that runs on a large model, with its own system prompt and tools that call your backend. This repo shows how to train a small model that does the same job, from the agent's definition and 100 recorded conversations of it, which are used only to write the sandbox tools. You don't need a hand-written training set: the training conversations are simulated. A coding agent with the distil labs skill does the work in three stages:
+You have an agent that runs on a large model, with its own system prompt and tools that call your backend. This repo shows how to train a small model that does the same job, from the agent's definition and 100 recorded conversations of it, which are used only to write the sandbox tools and to time the models. You don't need a hand-written training set: the training conversations are simulated. A coding agent with the distil labs skill does the work in three stages:
 
 1. **Agent definition → distil labs inputs.** The agent's tools call the store's web API. The skill's tools.py composer writes a sandbox `tools.py` that answers like the API with no network. It works from the tool schemas and recorded conversations, asks you how the API behaves, and scores its file on conversations it held out. The skill then turns the system prompt and tool schemas into a job description, a judge rubric and a config.
 2. **Build evals.** Write test scenarios, each with a customer, the store's records and the right outcome. Every candidate model plays each scenario against a simulated customer, and a judge scores the result.
@@ -18,6 +18,18 @@ Each model played 200 held-out test scenarios twice, against a simulated custome
 | GLM-5.3 low (teacher) | 98.5% | 99.5% |
 
 Per scenario, the trained model passes 14.8 points more than Luna (95% interval +10.4 to +19.1). [`building-model/`](building-model/) has the per-kind table.
+
+### Latency
+
+| Model | Median seconds per model call | 90th percentile | Seconds per customer reply (estimate) |
+| --- | ---: | ---: | ---: |
+| GLM-5.3 low (teacher) | 1.74 | 3.66 | 3.8 |
+| GPT-6 Luna (reasoning off) | 0.68 | 0.97 | 1.5 |
+| Qwen3.5-4B, untrained, try-out deployment (estimate) | 0.6 | 1.1 | 1.6 |
+| Qwen3.5-4B, trained, try-out deployment | 0.57 | 1.13 | 1.2 |
+| **Qwen3.5-4B, trained, dedicated H100** | **0.26** | **0.37** | **0.5** |
+
+We sent the same 229 recorded requests to each model, one at a time, and timed the full answer. So these are the times at low load. The try-out deployment is what `distil deployment create-from-slm` starts; the dedicated one is a distil labs deployment set up for low latency on one H100 GPU. We called it directly, and the other models through a distil labs inference endpoint. A customer reply takes several model calls, because the model calls tools first. The trained model makes fewer calls per reply than Luna (1.75 against 2.06). These numbers depend on the server, the load and the network. [`building-evals/`](building-evals/) explains the method.
 
 ## The agent
 
@@ -72,6 +84,6 @@ The agent runs the loop on its own: generate, check, train, evaluate, and read t
 | Folder | What |
 | --- | --- |
 | [`agent-definition/`](agent-definition/) | the agent: system prompt, tools that call the store's web API, a stand-in for that API, a local chat page that runs the agent on either model, and the composer's inputs (recorded conversations) and output |
-| [`building-evals/`](building-evals/) | the distil labs inputs (the sandbox `tools.py` among them) and the 200 test scenarios, plus scripts for the results table |
+| [`building-evals/`](building-evals/) | the distil labs inputs (the sandbox `tools.py` among them) and the 200 test scenarios, plus scripts for the results table and for latency |
 | [`building-model/`](building-model/) | the 100 development scenarios, training-data configs, checks on training conversations, final results |
 | `tests/` | `python3 -m unittest discover -s tests` |
